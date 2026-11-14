@@ -1,6 +1,6 @@
-package com.kaushal.tixora.repository;
+package com.kaushal.tixora.repositories;
 
-import com.kaushal.tixora.domain.User;
+import com.kaushal.tixora.domain.entities.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

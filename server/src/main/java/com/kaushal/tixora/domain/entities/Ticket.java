@@ -1,4 +1,4 @@
-package com.kaushal.tixora.domain;
+package com.kaushal.tixora.domain.entities;
 
 import jakarta.persistence.*;
 import lombok.*;

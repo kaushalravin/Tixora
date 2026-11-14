@@ -1,4 +1,4 @@
-package com.kaushal.tixora.domain;
+package com.kaushal.tixora.domain.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -28,6 +28,9 @@ public class TicketType {
 
     @Column(name="name", nullable = false)
     private String name;
+
+    @Column(name="description")
+    private String description;
 
     @Column(name="total_available")
     private Integer totalAvailable;

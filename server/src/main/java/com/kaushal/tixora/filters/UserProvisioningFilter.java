@@ -1,14 +1,12 @@
 package com.kaushal.tixora.filters;
 
-import com.kaushal.tixora.domain.User;
-import com.kaushal.tixora.repository.UserRepository;
+import com.kaushal.tixora.domain.entities.User;
+import com.kaushal.tixora.repositories.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.mapstruct.control.MappingControl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -24,10 +22,6 @@ public class UserProvisioningFilter extends OncePerRequestFilter {
 
     private final UserRepository userRepository;
 
-    @Autowired
-    UserProvisioningFilter(UserRepository userRepository){
-        this.userRepository=userRepository;
-    }
 
     @Override
     protected void doFilterInternal(
