@@ -50,6 +50,6 @@ public class EventServiceImpl implements EventService {
         eventToCreate.setTicketTypes(ticketTypeList);
 
         return eventRepository.save(eventToCreate);
-        
+
     }
 }
