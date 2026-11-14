@@ -8,6 +8,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Getter
@@ -48,7 +49,18 @@ public class Ticket {
     @OneToMany(mappedBy = "ticket" ,cascade=CascadeType.ALL)
     private List<TicketValidation> validations=new ArrayList<>();
 
-    //TODO: QR code
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Ticket ticket = (Ticket) o;
+        return Objects.equals(id, ticket.id) && status == ticket.status && Objects.equals(createdAt, ticket.createdAt) && Objects.equals(updatedAt, ticket.updatedAt);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, status, createdAt, updatedAt);
+    }
+//TODO: QR code
 
     @OneToMany(mappedBy="ticket",cascade = CascadeType.ALL)
     private List<QrCode> qrCodes =new ArrayList<>();
