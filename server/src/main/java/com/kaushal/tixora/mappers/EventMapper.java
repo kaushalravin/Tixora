@@ -16,4 +16,7 @@ public interface EventMapper {
     CreateEventResponseDto toDto(Event event);
     ListTicketTypeResponseDto toDto(TicketType ticketType);
     ListEventResponseDto toListEventResponseDto(Event event);
+    GetEventResponseDto toGetEventResponseDto(Event event);
+    GetTicketTypeResponseDto toGetTicketTypeResponseDto(TicketType ticketType);
+
 }

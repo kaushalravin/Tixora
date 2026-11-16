@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import org.springframework.data.domain.Pageable;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -63,5 +64,11 @@ public class EventServiceImpl implements EventService {
     public Page<Event> listEvents(UUID organizerId, Pageable pageable) {
         Page<Event> eventPage=eventRepository.findByOrganizer_Id(organizerId,pageable);
         return eventPage;
+    }
+
+    @Override
+    public Optional<Event> getEventById(UUID eventId, UUID organizerId) {
+        Optional<Event> optionalEvent=eventRepository.findByIdAndOrganizer_Id(eventId,organizerId);
+        return optionalEvent;
     }
 }
