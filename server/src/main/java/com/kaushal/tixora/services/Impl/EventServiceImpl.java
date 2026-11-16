@@ -29,16 +29,19 @@ public class EventServiceImpl implements EventService {
                         String.format("User with ID %s not found.",organizerId)
                 ));
 
+        Event eventToCreate=new Event();
+
         List<TicketType> ticketTypeList=event.getTicketTypes().stream().map((ticketType)->{
             TicketType ticketTypeToCreate=new TicketType();
             ticketTypeToCreate.setName(ticketType.getName());
             ticketTypeToCreate.setTotalAvailable(ticketType.getTotalAvailable());
             ticketTypeToCreate.setPrice(ticketType.getPrice());
             ticketTypeToCreate.setDescription(ticketType.getDescription());
+            ticketTypeToCreate.setEvent(eventToCreate);
             return ticketTypeToCreate;
         }).toList();
 
-        Event eventToCreate=new Event();
+
         eventToCreate.setName(event.getName());
         eventToCreate.setStart(event.getStart());
         eventToCreate.setEnd(event.getEnd());
@@ -49,7 +52,8 @@ public class EventServiceImpl implements EventService {
         eventToCreate.setOrganizer(organizer);
         eventToCreate.setTicketTypes(ticketTypeList);
 
-        return eventRepository.save(eventToCreate);
+        Event createdEvent= eventRepository.save(eventToCreate);
+        return createdEvent;
 
     }
 }
