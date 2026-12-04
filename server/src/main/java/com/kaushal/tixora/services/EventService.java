@@ -1,6 +1,7 @@
 package com.kaushal.tixora.services;
 
 import com.kaushal.tixora.domain.CreateEventRequest;
+import com.kaushal.tixora.domain.UpdateEventRequest;
 import com.kaushal.tixora.domain.entities.Event;
 import org.springframework.data.domain.Page;
 
@@ -11,7 +12,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface EventService {
-    Event createEvent(UUID organizerId, CreateEventRequest event);
-    Page<Event> listEvents(UUID organizerId, Pageable pageable);
-    Optional<Event> getEventById(UUID eventId,UUID organizerId);
+    Event createEventForOrganizer(UUID organizerId, CreateEventRequest event);
+    Page<Event> listEventsForOrganizer(UUID organizerId, Pageable pageable);
+    Optional<Event> getEventByIdForOrganizer(UUID eventId,UUID organizerId);
+    Event updateEventForOrganizer(UUID organizerId, UUID id, UpdateEventRequest event);
 }

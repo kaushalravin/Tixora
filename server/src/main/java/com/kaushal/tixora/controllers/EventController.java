@@ -2,10 +2,8 @@ package com.kaushal.tixora.controllers;
 
 
 import com.kaushal.tixora.domain.CreateEventRequest;
-import com.kaushal.tixora.domain.dtos.CreateEventRequestDto;
-import com.kaushal.tixora.domain.dtos.CreateEventResponseDto;
-import com.kaushal.tixora.domain.dtos.GetEventResponseDto;
-import com.kaushal.tixora.domain.dtos.ListEventResponseDto;
+import com.kaushal.tixora.domain.UpdateEventRequest;
+import com.kaushal.tixora.domain.dtos.*;
 import com.kaushal.tixora.domain.entities.Event;
 import com.kaushal.tixora.mappers.EventMapper;
 import com.kaushal.tixora.services.EventService;
@@ -38,7 +36,7 @@ public class EventController {
 
         UUID organizerId= UUID.fromString(jwt.getSubject());
         CreateEventRequest createEventRequest =eventMapper.fromDto(createEventRequestDto);
-        Event event=eventService.createEvent(organizerId,createEventRequest);
+        Event event=eventService.createEventForOrganizer(organizerId,createEventRequest);
         CreateEventResponseDto createEventResponseDto=eventMapper.toDto(event);
         return new ResponseEntity<>(createEventResponseDto,HttpStatus.CREATED);
 
@@ -50,7 +48,7 @@ public class EventController {
             Pageable pageable
     ){
         UUID organizerId=UUID.fromString(jwt.getSubject());
-        Page<Event> eventPage=eventService.listEvents(organizerId,pageable);
+        Page<Event> eventPage=eventService.listEventsForOrganizer(organizerId,pageable);
         return ResponseEntity.ok(
                 eventPage.map(eventMapper::toListEventResponseDto)
         );
@@ -62,11 +60,28 @@ public class EventController {
             @PathVariable UUID eventId
     ){
         UUID organizerId=UUID.fromString(jwt.getSubject());
-        Optional<Event> optionalEvent=eventService.getEventById(eventId,organizerId);
+        Optional<Event> optionalEvent=eventService.getEventByIdForOrganizer(eventId,organizerId);
         return optionalEvent.map(eventMapper::toGetEventResponseDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    @PutMapping(path="/{eventId}")
+    public ResponseEntity<UpdateEventResponseDto> UpdateEvent(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID eventId,
+            @Valid @RequestBody UpdateEventRequestDto updateEventRequestDto
+    ){
+
+        UUID organizerId= UUID.fromString(jwt.getSubject());
+        UpdateEventRequest updateEventRequest =eventMapper.fromDto(updateEventRequestDto);
+        Event event=eventService.updateEventForOrganizer(organizerId,eventId,updateEventRequest);
+        UpdateEventResponseDto updateEventResponseDto=eventMapper.toUpdateEventResponseDto(event);
+        return new ResponseEntity<>(updateEventResponseDto,HttpStatus.OK);
+
+    }
+
+
 
 
 }

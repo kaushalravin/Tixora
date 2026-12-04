@@ -2,6 +2,8 @@ package com.kaushal.tixora.mappers;
 
 import com.kaushal.tixora.domain.CreateEventRequest;
 import com.kaushal.tixora.domain.CreateTicketTypeRequest;
+import com.kaushal.tixora.domain.UpdateEventRequest;
+import com.kaushal.tixora.domain.UpdateTicketTypeRequest;
 import com.kaushal.tixora.domain.dtos.*;
 import com.kaushal.tixora.domain.entities.Event;
 import com.kaushal.tixora.domain.entities.TicketType;
@@ -18,5 +20,8 @@ public interface EventMapper {
     ListEventResponseDto toListEventResponseDto(Event event);
     GetEventResponseDto toGetEventResponseDto(Event event);
     GetTicketTypeResponseDto toGetTicketTypeResponseDto(TicketType ticketType);
-
+    UpdateTicketTypeRequest fromDto(UpdateTicketTypeRequestDto dto);
+    UpdateEventRequest fromDto(UpdateEventRequestDto dto);
+    UpdateTicketTypeResponseDto toUpdateTicketTypeResponseDto(TicketType ticketType);
+    UpdateEventResponseDto toUpdateEventResponseDto(Event event);
 }
