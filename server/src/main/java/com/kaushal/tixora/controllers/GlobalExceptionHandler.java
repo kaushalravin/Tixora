@@ -1,6 +1,10 @@
 package com.kaushal.tixora.controllers;
 
 import com.kaushal.tixora.domain.dtos.ErrorDto;
+import com.kaushal.tixora.domain.entities.TicketType;
+import com.kaushal.tixora.exceptions.EventNotFoundException;
+import com.kaushal.tixora.exceptions.EventUpdateException;
+import com.kaushal.tixora.exceptions.TicketTypeNotFoundException;
 import com.kaushal.tixora.exceptions.UserNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import jdk.jshell.spi.ExecutionControl;
@@ -15,6 +19,37 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+
+    @ExceptionHandler(EventUpdateException.class)
+    public ResponseEntity<ErrorDto> handleUserNotFoundException(
+            EventUpdateException ex
+    ){
+        log.error("Event update exception occurred"+ex.getMessage());
+        ErrorDto errorDto=new ErrorDto();
+        errorDto.setError("Unable to update the Event");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(TicketTypeNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleUserNotFoundException(
+            TicketTypeNotFoundException ex
+    ){
+        log.error("Ticket Type not found exception occurred"+ex.getMessage());
+        ErrorDto errorDto=new ErrorDto();
+        errorDto.setError("Ticket Type not found ");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(EventNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleUserNotFoundException(
+            EventNotFoundException ex
+    ){
+        log.error("Event not found exception occurred"+ex.getMessage());
+        ErrorDto errorDto=new ErrorDto();
+        errorDto.setError("Event not found ");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
+    }
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorDto> handleUserNotFoundException(
