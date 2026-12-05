@@ -81,6 +81,16 @@ public class EventController {
 
     }
 
+    @DeleteMapping(path="/{eventId}")
+    public ResponseEntity<Void> deleteEvent(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID eventId
+    ){
+        UUID organizerId=UUID.fromString(jwt.getSubject());
+        eventService.deleteEventForOrganizer(organizerId,eventId);
+        return ResponseEntity.noContent().build();
+    }
+
 
 
 

@@ -16,4 +16,6 @@ public interface EventService {
     Page<Event> listEventsForOrganizer(UUID organizerId, Pageable pageable);
     Optional<Event> getEventByIdForOrganizer(UUID eventId,UUID organizerId);
     Event updateEventForOrganizer(UUID organizerId, UUID id, UpdateEventRequest event);
+    void deleteEventForOrganizer(UUID organizerId,UUID id);
+    Page<Event> listPublishedEvents(Pageable pageable);
 }

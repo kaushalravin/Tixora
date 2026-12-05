@@ -4,6 +4,7 @@ import com.kaushal.tixora.domain.CreateEventRequest;
 import com.kaushal.tixora.domain.UpdateEventRequest;
 import com.kaushal.tixora.domain.UpdateTicketTypeRequest;
 import com.kaushal.tixora.domain.entities.Event;
+import com.kaushal.tixora.domain.entities.EventStatusEnum;
 import com.kaushal.tixora.domain.entities.TicketType;
 import com.kaushal.tixora.domain.entities.User;
 import com.kaushal.tixora.exceptions.EventNotFoundException;
@@ -144,5 +145,17 @@ public class EventServiceImpl implements EventService {
         }
 
         return eventRepository.save(existingEvent);
+    }
+
+    @Override
+    public void deleteEventForOrganizer(UUID organizerId, UUID id) {
+        eventRepository.findByIdAndOrganizer_Id(id,organizerId).ifPresent(
+                eventRepository::delete
+        );
+    }
+
+    @Override
+    public Page<Event> listPublishedEvents(Pageable pageable) {
+        return eventRepository.findByStatus(EventStatusEnum.PUBLISHED,pageable);
     }
 }
