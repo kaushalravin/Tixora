@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -23,10 +24,18 @@ public class PublishedEventController {
 
     @GetMapping(path="/published-events")
     ResponseEntity<Page<ListPublishedEventsResponseDto>> getPublishedEvents(
+            @RequestParam(required = false) String q,
             Pageable pageable
     ){
-        Page<ListPublishedEventsResponseDto> publishedEvents=eventService.listPublishedEvents(pageable)
-                .map(event->eventMapper.toListPublishedEventsResponseDto(event));
+        Page<ListPublishedEventsResponseDto> publishedEvents;
+
+        if(q!=null &&!q.trim().isEmpty()){
+            publishedEvents=eventService.searchPublishedEvents(q,pageable)
+                    .map(event->eventMapper.toListPublishedEventsResponseDto(event));
+        }else {
+            publishedEvents = eventService.listPublishedEvents(pageable)
+                    .map(event -> eventMapper.toListPublishedEventsResponseDto(event));
+        }
         return new ResponseEntity<>(publishedEvents, HttpStatus.OK);
     }
 }
