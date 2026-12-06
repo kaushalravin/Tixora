@@ -2,10 +2,7 @@ package com.kaushal.tixora.controllers;
 
 import com.kaushal.tixora.domain.dtos.ErrorDto;
 import com.kaushal.tixora.domain.entities.TicketType;
-import com.kaushal.tixora.exceptions.EventNotFoundException;
-import com.kaushal.tixora.exceptions.EventUpdateException;
-import com.kaushal.tixora.exceptions.TicketTypeNotFoundException;
-import com.kaushal.tixora.exceptions.UserNotFoundException;
+import com.kaushal.tixora.exceptions.*;
 import jakarta.validation.ConstraintViolationException;
 import jdk.jshell.spi.ExecutionControl;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +17,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(QrCodeGenerationException.class)
+    public ResponseEntity<ErrorDto> handleQrCodeGenerationException(
+            EventUpdateException ex
+    ){
+        log.error("Qr code generation exception occurred"+ex.getMessage());
+        ErrorDto errorDto=new ErrorDto();
+        errorDto.setError("Unable to generate the Qr code");
+        return new ResponseEntity<>(errorDto,HttpStatus.INTERNAL_SERVER_ERROR);
+    }
 
     @ExceptionHandler(EventUpdateException.class)
     public ResponseEntity<ErrorDto> handleUserNotFoundException(
