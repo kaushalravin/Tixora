@@ -1,7 +1,9 @@
 package com.kaushal.tixora.controllers;
 
+import com.kaushal.tixora.domain.dtos.GetPublishedEventResponseDto;
 import com.kaushal.tixora.domain.dtos.ListPublishedEventsResponseDto;
 import com.kaushal.tixora.domain.entities.Event;
+import com.kaushal.tixora.exceptions.EventNotFoundException;
 import com.kaushal.tixora.mappers.EventMapper;
 import com.kaushal.tixora.services.EventService;
 import org.springframework.data.domain.Page;
@@ -9,10 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping(path="/api/v1")
@@ -23,7 +24,7 @@ public class PublishedEventController {
     private final EventMapper eventMapper;
 
     @GetMapping(path="/published-events")
-    ResponseEntity<Page<ListPublishedEventsResponseDto>> getPublishedEvents(
+    public ResponseEntity<Page<ListPublishedEventsResponseDto>> getPublishedEvents(
             @RequestParam(required = false) String q,
             Pageable pageable
     ){
@@ -37,5 +38,17 @@ public class PublishedEventController {
                     .map(event -> eventMapper.toListPublishedEventsResponseDto(event));
         }
         return new ResponseEntity<>(publishedEvents, HttpStatus.OK);
+    }
+
+    @GetMapping(path="/published-events/{eventId}")
+    public ResponseEntity<GetPublishedEventResponseDto> getPublishedEvent(
+            @PathVariable UUID eventId
+    ){
+        GetPublishedEventResponseDto response= eventService.getPublishedEventById(eventId)
+                .map(event->eventMapper.toGetPublishedEventResponseDto(event))
+                .orElseThrow(()->new EventNotFoundException("Event not found"));
+
+        return new ResponseEntity<>(response,HttpStatus.OK);
+
     }
 }
