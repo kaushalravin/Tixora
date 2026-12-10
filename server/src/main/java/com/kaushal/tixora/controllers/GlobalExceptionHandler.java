@@ -17,9 +17,29 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(TicketSoldOutException.class)
+    public ResponseEntity<ErrorDto> handleQrCodeNotFoundException(
+            TicketSoldOutException ex
+    ){
+        log.error("Ticket sold out exception occurred"+ex.getMessage());
+        ErrorDto errorDto=new ErrorDto();
+        errorDto.setError("Ticket sold out");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(QrCodeNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleQrCodeNotFoundException(
+            QrCodeNotFoundException ex
+    ){
+        log.error("Qr code not found exception occurred"+ex.getMessage());
+        ErrorDto errorDto=new ErrorDto();
+        errorDto.setError("Qr code not found");
+        return new ResponseEntity<>(errorDto,HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
     @ExceptionHandler(QrCodeGenerationException.class)
     public ResponseEntity<ErrorDto> handleQrCodeGenerationException(
-            EventUpdateException ex
+            QrCodeGenerationException ex
     ){
         log.error("Qr code generation exception occurred"+ex.getMessage());
         ErrorDto errorDto=new ErrorDto();
