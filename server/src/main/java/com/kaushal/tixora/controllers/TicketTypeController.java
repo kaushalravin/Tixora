@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(path="/api/v1/events/{eventId}/ticket-types")
+@RequestMapping(path="/api/v1/published-events/{eventId}/ticket-types")
 public class TicketTypeController {
     private final TicketTypeService ticketTypeService;
 

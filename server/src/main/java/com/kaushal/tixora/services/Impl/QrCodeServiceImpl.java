@@ -10,9 +10,11 @@ import com.kaushal.tixora.domain.entities.QrCode;
 import com.kaushal.tixora.domain.entities.QrCodeStatusEnum;
 import com.kaushal.tixora.domain.entities.Ticket;
 import com.kaushal.tixora.exceptions.QrCodeGenerationException;
+import com.kaushal.tixora.exceptions.QrCodeNotFoundException;
 import com.kaushal.tixora.repositories.QrCodeRepository;
 import com.kaushal.tixora.services.QrCodeService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
@@ -24,6 +26,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class QrCodeServiceImpl implements QrCodeService {
 
     private static final int QR_CODE_HEIGHT=300;
@@ -47,6 +50,18 @@ public class QrCodeServiceImpl implements QrCodeService {
             return qrCode;
         }catch(WriterException | IOException ex){
             throw new QrCodeGenerationException("failed to generate QR code",ex);
+        }
+    }
+
+    @Override
+    public byte[] getQrCodeImageForUserAndTicket(UUID userId, UUID ticketId) {
+        QrCode qrCode=qrCodeRepository.findByTicketIdAndTicketPurchaserId(ticketId,userId)
+                .orElseThrow(()-> new QrCodeNotFoundException());
+        try{
+            return Base64.getDecoder().decode(qrCode.getValue());
+        }catch(IllegalArgumentException ex){
+            log.error("invalid base 64 QR code for ticket id:{}",ticketId,ex );
+            throw new QrCodeNotFoundException();
         }
     }
 
