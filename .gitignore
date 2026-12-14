@@ -1,0 +1,23 @@
+# Dependencies & build
+node_modules/
+client/node_modules/
+client/dist/
+client/dist-ssr/
+
+# AI Context & Prompt files
+Ai-context/
+client/Ai-context/
+instructions.md
+client/instructions.md
+PROMPT.md
+ANTIGRAVITY_PROMPT.md
+frontend-spec.md
+
+# Environment & IDE
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+

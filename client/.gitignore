@@ -1,0 +1,29 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# AI Context & Prompt files
+Ai-context/
+instructions.md
+PROMPT.md
+ANTIGRAVITY_PROMPT.md
+frontend-spec.md
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
