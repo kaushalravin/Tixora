@@ -19,23 +19,80 @@
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    User["User Browser"] -->|"http://localhost:5173"| Client["React + Vite Client<br/>(client/)"]
+    Client -->|"OIDC Auth Code Flow<br/>& Token Exchange"| Keycloak["Keycloak OIDC<br/>(Docker :8081)"]
+    Keycloak -->|"Signed JWT<br/>(realm_access.roles)"| Client
+    Client -->|"/api/v1/* + Bearer JWT<br/>(Vite Dev Proxy)"| Server["Spring Boot API<br/>(server/ :8080)"]
+
+    subgraph Backend ["Spring Boot Resource Server"]
+        direction TB
+        Sec["SecurityConfig &<br/>JwtAuthenticationConverter"] --> Filter["UserProvisioningFilter"]
+        Filter --> Ctrl["Controllers<br/>(PublishedEvent, Event, Ticket,<br/>TicketType, TicketValidation)"]
+        Ctrl --> Svc["Services & Mappers"]
+        Svc --> Repo["JPA Repositories"]
+    end
+
+    Server --> Sec
+    Repo --> DB[("PostgreSQL<br/>Database")]
+```
+
+---
+
 ## Project Structure
 
 ```text
 Tixora/
-├── client/                 # Vite + React JS frontend
+├── client/                                  # Vite + React 18 (JavaScript) Frontend
+│   ├── public/
 │   ├── src/
-│   │   ├── api/            # Axios client & Tixora API bindings
-│   │   ├── components/     # AppShell, ProtectedRoute, QrPassModal, StatusBadge
-│   │   ├── constants/      # Backend-aligned enums
-│   │   ├── context/        # AuthContext (OIDC + JWT) & ThemeContext
-│   │   ├── pages/          # Public, Attendee, Organizer, Scanner, Error pages
-│   │   └── utils/          # Currency, date, and gradient helpers
-│   ├── .env                # Frontend environment variables
-│   └── vite.config.js      # Dev server & /api proxy configuration
-└── server/                 # Spring Boot REST API
-    ├── docker-compose.yml
-    └── src/main/java/com/kaushal/tixora/
+│   │   ├── api/                             # Axios instance & Tixora REST API bindings
+│   │   ├── components/
+│   │   │   ├── common/                      # ProtectedRoute, StatusBadge
+│   │   │   ├── layout/                      # Role-aware AppShell & navigation
+│   │   │   └── tickets/                     # QrPassModal & PNG pass exporter
+│   │   ├── constants/                       # Backend-aligned enums (Object.freeze)
+│   │   ├── context/                         # AuthContext (OIDC/JWT) & ThemeContext
+│   │   ├── pages/
+│   │   │   ├── attendee/                    # MyTicketsPage
+│   │   │   ├── auth/                        # LoginPage
+│   │   │   ├── errors/                      # ForbiddenPage (403), NotFoundPage (404)
+│   │   │   ├── organizer/                   # OrganizerDashboardPage, EventFormPage, EventTierManagerPage
+│   │   │   ├── public/                      # ExploreEventsPage, EventDetailsCheckoutPage
+│   │   │   └── scanner/                     # GateScannerPage (html5-qrcode + manual UUID)
+│   │   ├── utils/                           # Currency, date, and gradient helpers
+│   │   ├── App.jsx                          # Router & React Query provider
+│   │   ├── index.css                        # Tailwind CSS & Midnight Stage styles
+│   │   └── main.jsx                         # React DOM entry point
+│   ├── .env                                 # Frontend environment variables
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── vite.config.js                       # Dev server & /api proxy configuration
+│
+└── server/                                  # Spring Boot REST API
+    ├── docker-compose.yml                   # Local container services
+    ├── pom.xml                              # Maven dependencies & build config
+    └── src/
+        ├── main/
+        │   ├── java/com/kaushal/tixora/
+        │   │   ├── config/                  # SecurityConfig, JwtAuthenticationConverter, JpaConfiguration, QrCodeConfig
+        │   │   ├── controllers/             # EventController, PublishedEventController, TicketController,
+        │   │   │                            # TicketTypeController, TicketValidationController, GlobalExceptionHandler
+        │   │   ├── domain/
+        │   │   │   ├── dtos/                # Request & Response DTOs (Event, Ticket, TicketType, Validation, ErrorDto)
+        │   │   │   └── entities/            # JPA Entities & Enums (Event, Ticket, TicketType, QrCode, TicketValidation, User)
+        │   │   ├── exceptions/              # Custom domain exceptions
+        │   │   ├── filters/                 # UserProvisioningFilter (auto-provisions OIDC users)
+        │   │   ├── mappers/                 # EventMapper, TicketMapper, TicketValidationMapper
+        │   │   ├── repositories/            # Spring Data JPA repositories
+        │   │   ├── services/                # Service interfaces
+        │   │   │   └── Impl/                # Service implementations (Event, Ticket, TicketType, QrCode, TicketValidation)
+        │   │   └── TixoraApplication.java   # Spring Boot entry point
+        │   └── resources/                   # application.properties / config
+        └── test/                            # Backend unit & integration tests
 ```
 
 ---
